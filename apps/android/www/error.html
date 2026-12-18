@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0e1118">
+<title>Nexus</title>
+<style>
+  :root { color-scheme: dark; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: #0e1118; color: #e6e8f0;
+    font: 16px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  main { min-height: 100%; display: flex; flex-direction: column; align-items: center;
+    justify-content: center; gap: 14px; padding: 24px; text-align: center; }
+  .glyph { width: 84px; height: 84px; }
+  h1 { margin: 0; font-size: 22px; font-weight: 600; }
+  p { margin: 0; color: #a9afc2; max-width: 32ch; }
+  .spin { width: 28px; height: 28px; border-radius: 50%; border: 3px solid #272d3f;
+    border-top-color: #b8a9ff; animation: r 0.9s linear infinite; margin: 0 auto 12px; }
+  @keyframes r { to { transform: rotate(360deg); } }
+  button { font: inherit; border: 0; border-radius: 12px; padding: 12px 20px; min-width: 200px;
+    background: #b8a9ff; color: #0e1118; font-weight: 600; }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<main>
+  <svg class="glyph" viewBox="0 0 512 512" aria-hidden="true">
+    <circle cx="256" cy="260" r="26" fill="#e6e8f0"/>
+    <g fill="none" stroke-width="45">
+      <circle cx="256" cy="158" r="67.5" stroke="#b8a9ff"/>
+      <circle cx="164" cy="318" r="67.5" stroke="#ff8f7a"/>
+      <circle cx="348" cy="318" r="67.5" stroke="#5fd4c4"/>
+    </g>
+  </svg>
+
+  <section id="tentando" hidden>
+    <div class="spin"></div>
+    <h1>Conectando ao PC…</h1>
+    <p id="alvo"></p>
+  </section>
+
+  <section id="falha">
+    <h1>PC inacessível</h1>
+    <p>Confira se o Tailscale está ligado no celular e se o PC está ligado.</p>
+    <p id="alvoFalha" style="font-size:13px;margin-top:8px"></p>
+    <div style="display:flex;flex-direction:column;gap:10px;align-items:center;margin-top:18px">
+      <button id="retry">Tentar de novo</button>
+    </div>
+  </section>
+</main>
+<script>
+(function () {
+  var HOST = 'https://your-pc.your-tailnet.ts.net';
+  var $ = function (id) { return document.getElementById(id); };
+  $('alvoFalha').textContent = HOST.replace(/^https:\/\//, '');
+  $('alvo').textContent = HOST.replace(/^https:\/\//, '');
+  function tentar() {
+    $('falha').hidden = true; $('tentando').hidden = false;
+    var ctrl = new AbortController();
+    var t = setTimeout(function () { ctrl.abort(); }, 8000);
+    fetch(HOST + '/v1/health', { mode: 'no-cors', cache: 'no-store', signal: ctrl.signal })
+      .then(function () { clearTimeout(t); location.href = HOST + '/'; })
+      .catch(function () { clearTimeout(t); $('tentando').hidden = true; $('falha').hidden = false; });
+  }
+  $('retry').onclick = tentar;
+})();
+</script>
+</body>
+</html>

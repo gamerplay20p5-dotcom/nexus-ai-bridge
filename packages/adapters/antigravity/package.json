@@ -1,0 +1,9 @@
+{
+  "name": "@nexus/adapter-antigravity",
+  "version": "0.0.1",
+  "private": true,
+  "type": "module",
+  "exports": { ".": "./src/index.ts", "./src/index.ts": "./src/index.ts" },
+  "scripts": { "test:live": "node test/live.ts" },
+  "dependencies": { "@nexus/contracts": "workspace:*" }
+}

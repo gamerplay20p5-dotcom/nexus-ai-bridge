@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><title>Nexus — protótipo estilo WhatsApp</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+:root{--bg:#0b141a;--panel:#111b21;--bar:#1f2c34;--in:#1f2c34;--out:#005c4b;--acc:#00a884;--tx:#e9edef;--dim:#8696a0;--line:#222d34;--warn:#f0b64a;
+ --claude:#d97757;--gemini:#4b8cf5;--gpt:#10a37f}
+*{box-sizing:border-box;margin:0}
+body{background:#050a0d;color:var(--tx);font:15px/1.35 system-ui,Segoe UI,Roboto,sans-serif;padding:28px;display:flex;gap:28px;justify-content:center;flex-wrap:wrap}
+.phone{width:393px;height:810px;border-radius:38px;border:9px solid #1a1f24;background:var(--bg);overflow:hidden;position:relative;display:flex;flex-direction:column;box-shadow:0 20px 60px #000a}
+.status{height:26px;flex:none;display:flex;justify-content:space-between;padding:6px 20px 0;font-size:11px;color:var(--dim)}
+.cap{position:absolute;left:0;right:0;top:-24px;text-align:center;color:#8aa;font-size:12px}
+.wrap{position:relative}
+/* topo */
+.top{display:flex;align-items:center;gap:8px;padding:6px 14px 8px;flex:none}
+.top h1{font-size:21px;font-weight:700;flex:1;letter-spacing:.2px}
+.ic{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;color:var(--tx);font-size:19px}
+.search{margin:2px 14px 8px;background:var(--bar);border-radius:22px;padding:10px 16px;color:var(--dim);flex:none}
+.chips{display:flex;gap:8px;padding:0 14px 8px;overflow:hidden;flex:none}
+.chip{padding:6px 14px;border-radius:18px;background:var(--bar);color:var(--dim);font-size:13.5px;white-space:nowrap}
+.chip.on{background:#0d3a33;color:#7be0c8}
+.list{flex:1;overflow:hidden}
+.row{display:flex;gap:12px;padding:9px 14px;align-items:center}
+.av{width:50px;height:50px;border-radius:50%;flex:none;display:grid;place-items:center;font-weight:700;font-size:19px;color:#fff;position:relative}
+.av.cl{background:linear-gradient(135deg,#e08a68,#c4552f)}.av.ge{background:linear-gradient(135deg,#6aa2ff,#3a6ee0)}.av.gp{background:linear-gradient(135deg,#27c29c,#0b8a6a)}
+.av .tier{position:absolute;right:-3px;bottom:-3px;width:19px;height:19px;border-radius:50%;background:var(--bg);display:grid;place-items:center;font-size:10px;border:2px solid var(--bg);color:var(--tx)}
+.av.grp{background:#2a3942;font-size:0}
+.av.grp i{position:absolute;width:30px;height:30px;border-radius:50%;border:2px solid var(--bg);font-style:normal;font-size:13px;display:grid;place-items:center;color:#fff;font-weight:700}
+.rm{flex:1;min-width:0;border-bottom:1px solid var(--line);padding-bottom:9px}
+.rt{display:flex;justify-content:space-between;gap:8px}
+.rt b{font-weight:600;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rt time{font-size:12px;color:var(--dim)}.rt time.u{color:var(--acc)}
+.rs{display:flex;justify-content:space-between;gap:8px;color:var(--dim);font-size:14px;margin-top:2px}
+.rs span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.badge{background:var(--acc);color:#04201a;border-radius:11px;min-width:21px;height:21px;display:grid;place-items:center;font-size:12px;font-weight:700;padding:0 6px;flex:none}
+.typing{color:var(--acc)}
+.fab{position:absolute;right:16px;bottom:74px;width:56px;height:56px;border-radius:17px;background:var(--acc);color:#04201a;display:grid;place-items:center;font-size:28px;box-shadow:0 6px 18px #0009}
+.nav{height:64px;flex:none;background:var(--panel);display:flex;border-top:1px solid var(--line)}
+.nav a{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:11.5px;color:var(--dim)}
+.nav a.on{color:var(--tx)}.nav a.on u{background:#0d3a33;text-decoration:none}
+.nav u{text-decoration:none;width:54px;height:28px;border-radius:14px;display:grid;place-items:center;font-size:17px}
+/* contatos */
+.proj{margin:2px 14px 6px;background:var(--bar);border-radius:14px;padding:10px 14px;display:flex;justify-content:space-between;font-size:14px;flex:none}
+.proj small{color:var(--dim);display:block;font-size:11.5px}
+.sec{padding:10px 16px 4px;color:var(--acc);font-size:13px;font-weight:600;letter-spacing:.3px}
+.pill{font-size:11px;padding:2px 8px;border-radius:9px;background:#223039;color:var(--dim)}
+.sub2{color:var(--dim);font-size:13.5px}
+/* chat */
+.chead{display:flex;align-items:center;gap:8px;padding:6px 10px;background:var(--bar);flex:none}
+.chead .av{width:40px;height:40px;font-size:16px}
+.chead .t{flex:1;min-width:0}.chead .t b{display:block;font-size:16.5px}.chead .t span{font-size:12.5px;color:var(--dim)}
+.body{flex:1;overflow:hidden;padding:10px 10px;display:flex;flex-direction:column;gap:5px;background:var(--bg) radial-gradient(#10202a 1px,transparent 1.5px) 0 0/22px 22px}
+.day{align-self:center;background:#1a2831;color:var(--dim);font-size:12px;padding:4px 12px;border-radius:9px;margin:6px 0}
+.b{max-width:84%;padding:6px 10px 7px;border-radius:10px;font-size:15px;position:relative}
+.b.me{align-self:flex-end;background:var(--out);border-top-right-radius:2px}
+.b.ai{align-self:flex-start;background:var(--in);border-top-left-radius:2px}
+.b .who{font-size:12.5px;font-weight:700;margin-bottom:1px}
+.b .who em{font-style:normal;color:var(--dim);font-weight:400;margin-left:6px}
+.b time{display:block;text-align:right;font-size:10.5px;color:#ffffff88;margin-top:2px}
+.b code{background:#0b141a;padding:1px 5px;border-radius:5px;font-size:13px}
+.tool{align-self:flex-start;max-width:84%;font-size:12.5px;color:var(--dim);background:#14212a;border:1px solid var(--line);border-radius:10px;padding:5px 10px;display:flex;gap:6px;align-items:center}
+.sys{align-self:center;font-size:12px;color:var(--dim);background:#1a2831;border-radius:9px;padding:4px 12px;text-align:center;max-width:90%}
+.comp{display:flex;align-items:flex-end;gap:7px;padding:7px 8px 9px;flex:none}
+.in{flex:1;background:var(--bar);border-radius:24px;padding:11px 16px;color:var(--dim);min-height:46px;display:flex;align-items:center;justify-content:space-between}
+.send{width:46px;height:46px;border-radius:50%;background:var(--acc);display:grid;place-items:center;color:#04201a;font-size:19px;flex:none}
+.cfg{margin:0 10px 4px;font-size:12px;color:var(--dim);display:flex;gap:8px;flex:none}
+.cfg span{background:#16222a;border-radius:10px;padding:3px 9px}
+.members{display:flex;gap:6px;padding:6px 10px;background:var(--bar);flex:none;border-top:1px solid #0003}
+.mm{display:flex;align-items:center;gap:5px;font-size:12px;background:#16222a;border-radius:14px;padding:3px 9px 3px 4px}
+.mm .av{width:20px;height:20px;font-size:10px}
+.mm.add{padding:3px 10px;color:var(--acc)}
+</style></head><body>
+
+<!-- 1. CONVERSAS -->
+<div class="wrap"><div class="cap">1 · Conversas (grupos + contatos)</div>
+<div class="phone"><div class="status"><span>21:04</span><span>▮▮▮ 78%</span></div>
+ <div class="top"><h1>Nexus</h1><div class="ic">⌕</div><div class="ic">⋮</div></div>
+ <div class="search">Pesquisar conversas</div>
+ <div class="chips"><span class="chip on">Todas</span><span class="chip">Grupos</span><span class="chip">Contatos</span><span class="chip">Histórico</span></div>
+ <div class="list">
+  <div class="row"><div class="av grp"><i style="background:#c4552f;left:2px;top:2px">O</i><i style="background:#3a6ee0;right:2px;top:7px">N</i><i style="background:#0b8a6a;left:11px;bottom:0">S</i></div>
+   <div class="rm"><div class="rt"><b>Loja — carrinho</b><time class="u">21:02</time></div><div class="rs"><span><b style="color:#d98f6f">Opus:</b> <span class="typing">digitando…</span></span><span class="badge">3</span></div></div></div>
+  <div class="row"><div class="av cl">S<span class="tier">⚙</span></div>
+   <div class="rm"><div class="rt"><b>Sonnet · Programador</b><time>20:48</time></div><div class="rs"><span>✓✓ Corrigi o login e rodei os testes (12 ok)</span></div></div></div>
+  <div class="row"><div class="av grp"><i style="background:#0b8a6a;left:2px;top:2px">S</i><i style="background:#c4552f;right:2px;top:7px">H</i></div>
+   <div class="rm"><div class="rt"><b>Bot do Discord</b><time>ontem</time></div><div class="rs"><span><b style="color:#5be0b9">Sol:</b> Pronto, subi o comando /ping</span></div></div></div>
+  <div class="row"><div class="av gp">A<span class="tier">★</span></div>
+   <div class="rm"><div class="rt"><b>Astra · Arquiteto</b><time>ontem</time></div><div class="rs"><span>Eu dividiria em 3 módulos: …</span></div></div></div>
+  <div class="row"><div class="av ge">H<span class="tier">⌕</span></div>
+   <div class="rm"><div class="rt"><b>Hydrogen · Pesquisador</b><time>seg</time></div><div class="rs"><span>Achei 4 arquivos que usam a função</span></div></div></div>
+  <div class="row"><div class="av cl">H<span class="tier">⌕</span></div>
+   <div class="rm"><div class="rt"><b>Haiku · Pesquisador</b><time>dom</time></div><div class="rs"><span>Resumo da documentação do Fastify…</span></div></div></div>
+ </div>
+ <div class="fab">＋</div>
+ <div class="nav"><a class="on"><u>💬</u>Conversas</a><a><u>👥</u>Contatos</a><a><u>📁</u>Projetos</a><a><u>⚡</u>Atividade</a><a><u>⚙</u>Ajustes</a></div>
+</div></div>
+
+<!-- 2. CONTATOS -->
+<div class="wrap"><div class="cap">2 · Contatos por camada</div>
+<div class="phone"><div class="status"><span>21:04</span><span>▮▮▮ 78%</span></div>
+ <div class="top"><h1>Contatos</h1><div class="ic">⌕</div></div>
+ <div class="proj"><div><small>Projeto</small>Loja — carrinho</div><span style="color:var(--acc)">trocar ▾</span></div>
+ <div class="list">
+  <div class="row" style="padding:6px 14px"><div class="av" style="background:var(--acc);width:44px;height:44px">👥</div><div class="rm" style="border:0"><b>Novo grupo</b><div class="sub2">Junte vários contatos na mesma conversa</div></div></div>
+  <div class="sec">PESQUISADORES · leves e baratos</div>
+  <div class="row"><div class="av cl">H</div><div class="rm"><div class="rt"><b>Haiku</b><span class="pill">Claude</span></div><div class="sub2">Lê documentos, busca no código</div></div></div>
+  <div class="row"><div class="av ge">H</div><div class="rm"><div class="rt"><b>Hydrogen</b><span class="pill">Gemini</span></div><div class="sub2">Lê documentos, busca no código</div></div></div>
+  <div class="row"><div class="av gp">L</div><div class="rm"><div class="rt"><b>Luna</b><span class="pill">OpenAI</span></div><div class="sub2">Lê documentos, busca no código</div></div></div>
+  <div class="sec">PROGRAMADORES · dia a dia</div>
+  <div class="row"><div class="av cl">S</div><div class="rm"><div class="rt"><b>Sonnet</b><span class="pill">Claude</span></div><div class="sub2">Implementa, corrige, testa</div></div></div>
+  <div class="row"><div class="av ge">C</div><div class="rm"><div class="rt"><b>Carbon</b><span class="pill">Gemini</span></div><div class="sub2">Implementa, corrige, testa</div></div></div>
+  <div class="row"><div class="av gp">S</div><div class="rm"><div class="rt"><b>Sol</b><span class="pill">OpenAI</span></div><div class="sub2">Implementa, corrige, testa</div></div></div>
+  <div class="sec">ARQUITETOS · momentos pesados</div>
+  <div class="row"><div class="av cl">O</div><div class="rm"><div class="rt"><b>Opus</b><span class="pill">Claude</span></div><div class="sub2">Planeja, decide, revisa</div></div></div>
+ </div>
+ <div class="nav"><a><u>💬</u>Conversas</a><a class="on"><u>👥</u>Contatos</a><a><u>📁</u>Projetos</a><a><u>⚡</u>Atividade</a><a><u>⚙</u>Ajustes</a></div>
+</div></div>
+
+<!-- 3. GRUPO -->
+<div class="wrap"><div class="cap">3 · Grupo com várias IAs</div>
+<div class="phone"><div class="status"><span>21:04</span><span>▮▮▮ 78%</span></div>
+ <div class="chead"><div class="ic">‹</div>
+  <div class="av grp" style="width:40px;height:40px"><i style="background:#c4552f;left:0;top:0;width:24px;height:24px;font-size:10px">O</i><i style="background:#3a6ee0;right:0;top:4px;width:24px;height:24px;font-size:10px">N</i><i style="background:#0b8a6a;left:8px;bottom:0;width:24px;height:24px;font-size:10px">S</i></div>
+  <div class="t"><b>Loja — carrinho</b><span>Opus, Neon, Sol · <span style="color:var(--acc)">Opus digitando…</span></span></div><div class="ic">⋮</div></div>
+ <div class="members"><span class="mm"><span class="av cl">O</span>Opus</span><span class="mm"><span class="av ge">N</span>Neon</span><span class="mm"><span class="av gp">S</span>Sol</span><span class="mm add">＋ Adicionar</span></div>
+ <div class="body">
+  <div class="day">Hoje</div>
+  <div class="b me">Preciso de um carrinho com cupom de desconto, planejem e façam.<time>21:00 ✓✓</time></div>
+  <div class="b ai"><div class="who" style="color:#e08a68">Opus<em>Arquiteto</em></div>Proposta: <code>cart.ts</code> guarda itens, <code>coupon.ts</code> valida. Neon, revisa o plano? Sol implementa.<time>21:01</time></div>
+  <div class="b ai"><div class="who" style="color:#6aa2ff">Neon<em>Arquiteto</em></div>Concordo. Só valide cupom expirado no servidor, não no cliente.<time>21:01</time></div>
+  <div class="tool">🛠 Sol editou <code>cart.ts</code>, <code>coupon.ts</code> · rodou testes</div>
+  <div class="b ai"><div class="who" style="color:#27c29c">Sol<em>Programador</em></div>Pronto: 14 testes passando. Cupom expirado cai no 410.<time>21:02</time></div>
+  <div class="sys">Acesso total · aprovações automáticas (ações perigosas ainda pedem você)</div>
+ </div>
+ <div class="cfg"><span>Em grupo: as IAs conversam entre si</span></div>
+ <div class="comp"><div class="in"><span>Mensagem</span><span>📎</span></div><div class="send">➤</div></div>
+</div></div>
+
+<!-- 4. CHAT INDIVIDUAL -->
+<div class="wrap"><div class="cap">4 · Conversa individual (contato)</div>
+<div class="phone"><div class="status"><span>21:04</span><span>▮▮▮ 78%</span></div>
+ <div class="chead"><div class="ic">‹</div><div class="av cl">S</div>
+  <div class="t"><b>Sonnet</b><span>Programador · Claude Sonnet 5.5 · médio</span></div><div class="ic">⋮</div></div>
+ <div class="body">
+  <div class="day">Hoje</div>
+  <div class="b me">Corrige o bug do login e roda os testes<time>20:46 ✓✓</time></div>
+  <div class="tool">🛠 Leu <code>auth.ts</code> · editou <code>auth.ts</code> · rodou <code>npm test</code></div>
+  <div class="b ai"><div class="who" style="color:#e08a68">Sonnet</div>Corrigi o login (token expirava antes da hora) e rodei os testes: <b>12 ok</b>.<time>20:48</time></div>
+  <div class="b me">Chama o Opus pra revisar<time>20:49 ✓✓</time></div>
+  <div class="b ai"><div class="who" style="color:#e08a68">Sonnet</div>Chamei o Opus. Ele revisou e aprovou, com 1 sugestão (log do erro).<time>20:50</time></div>
+ </div>
+ <div class="cfg"><span>Médio</span><span>Acesso total</span><span>Equipe: desligada</span></div>
+ <div class="comp"><div class="in"><span>Mensagem</span><span>📎</span></div><div class="send">➤</div></div>
+</div></div>
+
+</body></html>

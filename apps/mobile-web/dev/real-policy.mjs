@@ -1,0 +1,25 @@
+// Fumaça da política contra o host real: node dev/real-policy.mjs http://127.0.0.1:4488 <outDir>
+import { chromium } from 'playwright';
+const base = process.argv[2]; const out = process.argv[3] ?? 'dev/shots';
+const post = (p, b) => fetch(base + p, { method: 'POST', headers: { 'content-type': 'application/json', 'x-nexus-client': 'pwa' }, body: JSON.stringify(b ?? {}) }).then((r) => r.json());
+const start = await post('/v1/pairing/start');
+const browser = await chromium.launch(); const errors = [];
+const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true });
+const page = await ctx.newPage();
+page.on('pageerror', (e) => errors.push(e.message));
+page.on('response', (r) => r.status() >= 400 && r.status() !== 401 && errors.push(`${r.status()} ${r.url()}`));
+await page.goto(`${base}/#pair=${start.code}`);
+await page.getByRole('button', { name: 'Conectar ao PC' }).click();
+await page.waitForSelector('text=Aguardando aprovação');
+const pend = await fetch(base + '/v1/pairing/pending').then((r) => r.json());
+await post(`/v1/pairing/requests/${pend[0].id ?? pend[0].requestId}/approve`);
+await page.waitForSelector('text=Conversas', { timeout: 15000 });
+await page.evaluate(() => (location.hash = '/settings')); await page.waitForSelector('text=Aprovações automáticas');
+await page.locator('.level', { hasText: 'Liberar tudo' }).first().click();
+await page.getByRole('button', { name: 'Sim, liberar tudo' }).click();
+await page.waitForSelector('.allbar'); console.log('liberar tudo aplicado no host real');
+await page.locator('.level', { hasText: 'Perguntar' }).first().click(); await page.waitForTimeout(800);
+console.log('volta a Perguntar:', (await page.locator('.allbar').count()) === 0);
+await page.screenshot({ path: `${out}/real-policy.png` });
+console.log(errors.length ? 'ERROS:\n' + [...new Set(errors)].join('\n') : 'sem erros');
+await browser.close();

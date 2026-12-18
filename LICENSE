@@ -1,0 +1,29 @@
+Nexus — Non-Commercial Open Source License
+Copyright (c) 2026 the Nexus contributors
+
+This project is licensed under Creative Commons Attribution-NonCommercial 4.0
+International (CC BY-NC 4.0), with the following plain-language summary.
+The full legal text governs in case of conflict and is available at:
+https://creativecommons.org/licenses/by-nc/4.0/legalcode
+
+You are free to:
+  - Use this software for any personal, educational, or research purpose.
+  - Study, copy, modify, and redistribute the source code.
+  - Build and run your own instance of Nexus, for yourself or your team.
+
+Under the following terms:
+  - Attribution — You must give appropriate credit to the original project,
+    provide a link to the license, and indicate if changes were made.
+  - NonCommercial — You may NOT sell this software or any derivative of it,
+    charge for access to it, or offer it as a paid product or paid service,
+    in whole or in part.
+  - No additional restrictions — You may not apply legal terms or
+    technological measures that legally restrict others from doing anything
+    the license permits.
+
+No warranty. This software is provided "as is", without warranty of any
+kind. The authors are not liable for any damage arising from its use,
+including but not limited to actions taken by AI agents or CLIs this
+software orchestrates on your machine.
+
+Full license text: https://creativecommons.org/licenses/by-nc/4.0/legalcode

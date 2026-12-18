@@ -1,0 +1,14 @@
+{
+  "name": "@nexus/rooms",
+  "version": "0.0.1",
+  "private": true,
+  "type": "module",
+  "exports": { ".": "./src/index.ts" },
+  "scripts": {
+    "test": "node --test test/*.test.ts",
+    "live": "node test/live-room.ts"
+  },
+  "dependencies": { "@nexus/contracts": "workspace:*" },
+  "peerDependencies": { "fastify": "*" },
+  "peerDependenciesMeta": { "fastify": { "optional": true } }
+}

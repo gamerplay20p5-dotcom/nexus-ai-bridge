@@ -1,0 +1,24 @@
+{
+  "appId": "app.nexus.agentes",
+  "appName": "Nexus",
+  "webDir": "www",
+  "backgroundColor": "#0e1118",
+  "server": {
+    "url": "https://your-pc.your-tailnet.ts.net",
+    "androidScheme": "https",
+    "cleartext": false,
+    "allowNavigation": [
+      "your-pc.your-tailnet.ts.net",
+      "*.your-tailnet.ts.net"
+    ],
+    "errorPath": "error.html"
+  },
+  "android": {
+    "backgroundColor": "#0e1118",
+    "allowMixedContent": false,
+    "webContentsDebuggingEnabled": false
+  },
+  "plugins": {
+    "SystemBars": { "style": "DARK", "insetsHandling": "native" }
+  }
+}
